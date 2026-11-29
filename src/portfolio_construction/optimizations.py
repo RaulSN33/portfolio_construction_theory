@@ -125,8 +125,29 @@ class ConstrainedResults:
     frontier_vols: np.ndarray
     frontier_rets: np.ndarray
 
+# ── Result container ──────────────────────────────────────────────────────────
+
+@dataclass
+class CustomResults:
+    w_custom: np.ndarray
+    custom_ret: float
+    custom_std: float
 
 # ── Main computation ──────────────────────────────────────────────────────────
+
+def custom_weights_stats(
+    er: np.ndarray,
+    cov: np.ndarray,
+    weights: int,
+):
+    c_ret = port_return(weights, er)
+    c_std = _port_vol(weights, cov)
+
+    return CustomResults(
+        w_custom=weights,
+        custom_std=c_std,
+        custom_ret=c_ret,
+    )
 
 def compute_constrained_frontier(
     miu: pd.Series,
