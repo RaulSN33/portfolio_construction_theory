@@ -28,8 +28,7 @@ from src.portfolio_construction.frontier import compute_efficient_frontier
 from src.portfolio_construction.multifactor_performance_attribution import (
     compute_multifactor_attribution,
 )
-from src.portfolio_construction.optimizations import compute_constrained_frontier
-
+from src.portfolio_construction.optimizations import compute_constrained_frontier, custom_weights_stats
 
 # ── Sidebar inputs ────────────────────────────────────────────────────────────
 inputs = render_sidebar()
@@ -47,7 +46,8 @@ def _download(tickers_tuple: tuple, start: str, end: str):
 
 # ── Trigger a new download only when "Run Analysis" is clicked ───────────────
 if inputs["run"]:
-    stocks = parse_tickers(inputs["tickers_raw"])
+    # stocks = parse_tickers(inputs["tickers_raw"])
+    stocks = inputs["tickers_raw"]
     if len(stocks) < 2:
         st.error("Please enter at least 2 tickers.")
         st.stop()
@@ -71,6 +71,7 @@ if inputs["run"]:
     st.session_state["returns"]          = returns
     st.session_state["valid_stocks"]     = valid_stocks
     st.session_state["stocks_requested"] = stocks
+    st.session_state["custom_weights"] = inputs["custom_weights"]
 
 
 # ── Wait for first run ────────────────────────────────────────────────────────
@@ -82,6 +83,7 @@ if "prices" not in st.session_state:
 prices       = st.session_state["prices"]
 returns      = st.session_state["returns"]
 valid_stocks = st.session_state["valid_stocks"]
+custom_weights = st.session_state["custom_weights"]
 
 removed = set(st.session_state.get("stocks_requested", [])) - set(valid_stocks)
 if removed:
@@ -104,15 +106,18 @@ sigma   = returns_filtered.cov()
 std_dev = returns_filtered.std()
 rf_rate = analysis["rf_rate"]
 
-results = compute_efficient_frontier(miu, sigma, rf_rate=rf_rate)
-
+unc_results = compute_efficient_frontier(miu, sigma, rf_rate=rf_rate)
+# st.markdown(unc_results, unsafe_allow_html=True)
+# custom =
 with st.spinner("Computing constrained frontier…"):
-    constrained = compute_constrained_frontier(miu, sigma, rf_rate=rf_rate)
-
+    constr_results = compute_constrained_frontier(miu, sigma, rf_rate=rf_rate)
+    custom_results = custom_weights_stats(miu,sigma,custom_weights)
+    st.markdown(custom_results)
 # ── Render frontier results ───────────────────────────────────────────────────
-render_metrics(valid_stocks, returns_filtered, results, rf_rate=rf_rate)
-render_tables(valid_stocks, results, rf_rate=rf_rate, constrained=constrained)
-render_chart(results, miu, std_dev, valid_stocks, rf_rate=rf_rate, constrained=constrained)
+render_metrics(valid_stocks, returns_filtered, unc_results, rf_rate=rf_rate)
+render_tables(valid_stocks, unc_results, rf_rate=rf_rate, constrained=constr_results)
+# custom =
+render_chart(unc_results, miu, std_dev, valid_stocks, rf_rate=rf_rate, constrained=constr_results)
 
 # ── Buy-and-hold backtest for each portfolio ──────────────────────────────────
 backtest_start = str(analysis["end"])
@@ -123,11 +128,11 @@ if backtest_start >= backtest_end:
     st.stop()
 
 portfolios_to_backtest = {
-    "GMV (Unconstrained)":        results.w_gmv,
-    "Max Sharpe (Unconstrained)": results.w_tan,
-    "Equal Weight":               results.w_ew,
-    "GMV (Constrained)":          constrained.w_gmv,
-    "Max Sharpe (Constrained)":   constrained.w_tan,
+    "GMV (Unconstrained)":        unc_results.w_gmv,
+    "Max Sharpe (Unconstrained)": unc_results.w_tan,
+    "Equal Weight":               unc_results.w_ew,
+    "GMV (Constrained)":          constr_results.w_gmv,
+    "Max Sharpe (Constrained)":   constr_results.w_tan,
 }
 
 with st.spinner("Running buy-and-hold backtests…"):
