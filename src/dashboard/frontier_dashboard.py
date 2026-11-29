@@ -8,10 +8,12 @@ data tables, and chart building live here.
 from __future__ import annotations
 
 from datetime import timedelta
+
 import pandas as pd
 import plotly.graph_objects as go
 from plotly.subplots import make_subplots
 import streamlit as st
+from numpy import zeros_like, repeat
 
 from src.portfolio_construction.frontier import FrontierResults, sharpe
 from src.portfolio_construction.optimizations import ConstrainedResults
@@ -92,11 +94,41 @@ def render_sidebar() -> dict:
         st.markdown("## ⚙️ Data Source")
         st.markdown("---")
 
-        tickers_raw = st.text_area(
-            "Tickers (one per line or comma-separated)",
-            value="F\nPFE\nCVX\nWMT\nSBUX\nAMZN\nDIS\nCOST\nMMM",
-            height=200,
-        )
+        # tickers_raw = st.text_area(
+        #     "Tickers (one per line or comma-separated)",
+        #     value="F\nPFE\nCVX\nWMT\nSBUX\nAMZN\nDIS\nCOST\nMMM",
+        #     height=200,
+        # )
+
+        default_ticker_df = pd.DataFrame(
+                {
+            "tickers":["F","PFE","CVX","WMT","SBUX","AMZN","DIS","COST","MMM"],
+            "weights": repeat(1/9,9)
+        }
+            )#.set_index("tickers")
+
+        if 'df' not in st.session_state:
+            st.session_state.df = default_ticker_df
+
+        st.data_editor(st.session_state.df, hide_index=True)
+
+        col1, col2 = st.columns([1, 1])
+
+        with col1:
+            Add = st.button("Add")
+        with col2:
+            Remove = st.button("Remove")
+
+        if Add:
+            new_df = pd.DataFrame([{'tickers': None, 'weights': None}])
+
+            # Add this new_df to the existing st.session_state.df.
+            st.session_state.df = pd.concat([st.session_state.df, new_df])
+            st.rerun()  # to rerender the updated value of st.session_state.df
+
+        if Remove:
+            st.session_state.df = st.session_state.df.drop(st.session_state.df.index[-1])
+            st.rerun()
 
         st.markdown("---")
         st.markdown("**Download Date Range**")
@@ -106,7 +138,9 @@ def render_sidebar() -> dict:
         run = st.button("Run Analysis!", use_container_width=True)
 
     return dict(
-        tickers_raw=tickers_raw,
+        # tickers_raw=tickers_raw,
+        tickers_raw=st.session_state.df["tickers"].to_list(),
+        custom_weights = st.session_state.df["weights"].to_list(),
         start_date=start_date,
         run=run,
     )
@@ -219,6 +253,7 @@ def render_tables(
         portfolios["Max Sharpe (constrained)"] = (constrained.w_tan, constrained.tan_ret, constrained.tan_std)
         weights_dict["C-GMV"]        = constrained.w_gmv
         weights_dict["C-Max Sharpe"] = constrained.w_tan
+        weights_dict["Custom"] = zeros_like(weights_dict["C-GMV"])
 
     rows = []
     for name, (_, ret, std) in portfolios.items():
@@ -238,7 +273,7 @@ def render_tables(
         )
     with c21:
         st.markdown("### Portfolio Weights")
-        st.dataframe(
+        st.data_editor(
             pd.DataFrame(weights_dict, index=valid_stocks)*100,
             use_container_width=True,
             column_config={
@@ -247,6 +282,7 @@ def render_tables(
                 "Max Sharpe": st.column_config.NumberColumn(format="%.2f%%"),
                 "C-GMV": st.column_config.NumberColumn(format="%.2f%%"),
                 "C-Max Sharpe": st.column_config.NumberColumn(format="%.2f%%"),
+                "Custom": st.column_config.NumberColumn(format="%.2f%%"),
             }
         )
     st.markdown("---")
