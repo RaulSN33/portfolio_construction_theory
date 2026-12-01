@@ -16,7 +16,7 @@ import streamlit as st
 from numpy import zeros_like, repeat
 
 from src.portfolio_construction.frontier import FrontierResults, sharpe
-from src.portfolio_construction.optimizations import ConstrainedResults
+from src.portfolio_construction.optimizations import ConstrainedResults, CustomResults
 
 # ── Colour palette ───────────────────────────────────────────────────────────
 
@@ -103,7 +103,7 @@ def render_sidebar() -> dict:
         default_ticker_df = pd.DataFrame(
                 {
             "tickers":["F","PFE","CVX","WMT","SBUX","AMZN","DIS","COST","MMM"],
-            "weights": repeat(1/9,9)
+            "weights": repeat(None,9)
         }
             )#.set_index("tickers")
 
@@ -236,6 +236,7 @@ def render_tables(
     results: FrontierResults,
     rf_rate: float,
     constrained: ConstrainedResults | None = None,
+    custom: CustomResults | None = None,
 ) -> None:
     portfolios = {
         "GMV (unconstrained)":         (results.w_gmv, results.gmv_ret, results.gmv_std),
@@ -251,9 +252,11 @@ def render_tables(
     if constrained is not None:
         portfolios["GMV (constrained)"]        = (constrained.w_gmv, constrained.gmv_ret, constrained.gmv_std)
         portfolios["Max Sharpe (constrained)"] = (constrained.w_tan, constrained.tan_ret, constrained.tan_std)
+        portfolios["Custom Port"] = (custom.w_custom, custom.custom_ret, custom.custom_std)
+
         weights_dict["C-GMV"]        = constrained.w_gmv
         weights_dict["C-Max Sharpe"] = constrained.w_tan
-        weights_dict["Custom"] = zeros_like(weights_dict["C-GMV"])
+        weights_dict["Custom"] = custom.w_custom
 
     rows = []
     for name, (_, ret, std) in portfolios.items():

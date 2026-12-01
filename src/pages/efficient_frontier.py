@@ -112,10 +112,10 @@ unc_results = compute_efficient_frontier(miu, sigma, rf_rate=rf_rate)
 with st.spinner("Computing constrained frontier…"):
     constr_results = compute_constrained_frontier(miu, sigma, rf_rate=rf_rate)
     custom_results = custom_weights_stats(miu,sigma,custom_weights)
-    st.markdown(custom_results)
+    st.markdown(custom_weights)
 # ── Render frontier results ───────────────────────────────────────────────────
 render_metrics(valid_stocks, returns_filtered, unc_results, rf_rate=rf_rate)
-render_tables(valid_stocks, unc_results, rf_rate=rf_rate, constrained=constr_results)
+render_tables(valid_stocks, unc_results, rf_rate=rf_rate, constrained=constr_results, custom = custom_results)
 # custom =
 render_chart(unc_results, miu, std_dev, valid_stocks, rf_rate=rf_rate, constrained=constr_results)
 
