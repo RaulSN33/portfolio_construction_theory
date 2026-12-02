@@ -110,7 +110,7 @@ def render_sidebar() -> dict:
         if 'df' not in st.session_state:
             st.session_state.df = default_ticker_df
 
-        st.data_editor(st.session_state.df, hide_index=True)
+        st.session_state.df = st.data_editor(st.session_state.df, hide_index=True)
 
         col1, col2 = st.columns([1, 1])
 
