@@ -118,8 +118,8 @@ with st.spinner("Computing constrained frontier…"):
 # ── Render frontier results ───────────────────────────────────────────────────
 render_metrics(valid_stocks, returns_filtered, unc_results, rf_rate=rf_rate)
 render_tables(valid_stocks, unc_results, rf_rate=rf_rate, constrained=constr_results, custom = custom_results)
-# custom =
-render_chart(unc_results, miu, std_dev, valid_stocks, rf_rate=rf_rate, constrained=constr_results)
+st.markdown(custom_results)
+render_chart(unc_results, miu, std_dev, valid_stocks, rf_rate=rf_rate, constrained=constr_results, custom = custom_results)
 
 # ── Buy-and-hold backtest for each portfolio ──────────────────────────────────
 backtest_start = str(analysis["end"])
@@ -135,6 +135,7 @@ portfolios_to_backtest = {
     "Equal Weight":               unc_results.w_ew,
     "GMV (Constrained)":          constr_results.w_gmv,
     "Max Sharpe (Constrained)":   constr_results.w_tan,
+    "Custom" : custom_results.w_custom
 }
 
 with st.spinner("Running buy-and-hold backtests…"):

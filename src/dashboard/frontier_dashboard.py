@@ -302,6 +302,7 @@ def build_frontier_chart(
     valid_stocks: list[str],
     rf_rate: float,
     constrained: ConstrainedResults | None = None,
+    custom: CustomResults | None = None,
 ) -> go.Figure:
     fig = go.Figure()
 
@@ -371,7 +372,21 @@ def build_frontier_chart(
         textfont=dict(family="IBM Plex Mono", size=11, color=COLORS["gmv"]),
         hovertemplate="<b>GMV (unconstrained)</b><br>Vol: %{x:.2%}<br>Return: %{y:.2%}<extra></extra>",
     ))
-
+    try:
+        # GMV (unconstrained)
+        fig.add_trace(go.Scatter(
+            x=[custom.custom_std], y=[custom.custom_ret],
+            mode="markers+text",
+            name="Custom",
+            marker=dict(color=COLORS["gmv"], size=18, symbol="star-triangle-up",
+                        line=dict(color="#ffffff", width=1)),
+            text=["Custom"],
+            textposition="top right",
+            textfont=dict(family="IBM Plex Mono", size=11, color=COLORS["gmv"]),
+            hovertemplate="<b>Custom</b><br>Vol: %{x:.2%}<br>Return: %{y:.2%}<extra></extra>",
+        ))
+    except:
+        pass
     # Tangency / Max Sharpe (unconstrained)
     fig.add_trace(go.Scatter(
         x=[results.tan_std], y=[results.tan_ret],
@@ -452,10 +467,11 @@ def render_chart(
     std_dev: pd.Series,
     valid_stocks: list[str],
     rf_rate: float,
+    custom: CustomResults,
     constrained: ConstrainedResults | None = None,
 ) -> None:
     st.markdown("### Efficient Frontier & Capital Market Line")
-    fig = build_frontier_chart(results, miu, std_dev, valid_stocks, rf_rate, constrained)
+    fig = build_frontier_chart(results, miu, std_dev, valid_stocks, rf_rate, constrained, custom)
     st.plotly_chart(fig, use_container_width=True)
     st.caption(
         f"Data: Yahoo Finance · Interval: Daily · RF Rate: {rf_rate:.4%}/Day"
