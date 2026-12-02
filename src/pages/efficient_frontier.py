@@ -73,6 +73,8 @@ if inputs["run"]:
     st.session_state["stocks_requested"] = stocks
     st.session_state["custom_weights"] = inputs["custom_weights"]
 
+st.markdown(inputs["custom_weights"])
+st.markdown(inputs["tickers_raw"])
 
 # ── Wait for first run ────────────────────────────────────────────────────────
 if "prices" not in st.session_state:

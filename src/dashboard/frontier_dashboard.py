@@ -13,7 +13,7 @@ import pandas as pd
 import plotly.graph_objects as go
 from plotly.subplots import make_subplots
 import streamlit as st
-from numpy import zeros_like, repeat
+from numpy import zeros_like, repeat, array
 
 from src.portfolio_construction.frontier import FrontierResults, sharpe
 from src.portfolio_construction.optimizations import ConstrainedResults, CustomResults
@@ -136,11 +136,13 @@ def render_sidebar() -> dict:
 
         st.markdown("---")
         run = st.button("Run Analysis!", use_container_width=True)
+        st.session_state.df["weights"] = st.session_state.df["weights"].astype(float)
 
+        w_array =  st.session_state.df["weights"].values
     return dict(
         # tickers_raw=tickers_raw,
         tickers_raw=st.session_state.df["tickers"].to_list(),
-        custom_weights = st.session_state.df["weights"].to_list(),
+        custom_weights = w_array,
         start_date=start_date,
         run=run,
     )
