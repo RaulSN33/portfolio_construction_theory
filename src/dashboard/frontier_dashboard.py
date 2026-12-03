@@ -83,66 +83,96 @@ def setup_page() -> None:
 # ── Sidebar ──────────────────────────────────────────────────────────────────
 
 def render_sidebar() -> dict:
-    """
-    Draw the sidebar controls and return a dict of user inputs:
-        tickers_raw, start_date, end_date, run
 
-    RF rate and analysis date range are handled in the main area via
-    render_analysis_controls() so they don't trigger a data re-download.
-    """
     with st.sidebar:
+        
         st.markdown("## ⚙️ Data Source")
         st.markdown("---")
 
-        # tickers_raw = st.text_area(
-        #     "Tickers (one per line or comma-separated)",
-        #     value="F\nPFE\nCVX\nWMT\nSBUX\nAMZN\nDIS\nCOST\nMMM",
-        #     height=200,
-        # )
+        default_ticker_df = pd.DataFrame({
+            "tickers": [
+                "F", "PFE", "CVX", "WMT", "SBUX", "AMZN", "DIS", "COST", "MMM"
+            ],
+            "weights": [None] * 9
+        })
 
-        default_ticker_df = pd.DataFrame(
-                {
-            "tickers":["F","PFE","CVX","WMT","SBUX","AMZN","DIS","COST","MMM"],
-            "weights": repeat(None,9)
-        }
-            )#.set_index("tickers")
-
-        if 'df' not in st.session_state:
+        # Initialize portfolio state
+        if "df" not in st.session_state:
             st.session_state.df = default_ticker_df
 
-        st.session_state.df = st.data_editor(st.session_state.df, hide_index=True)
+        # Data editor
+        edited_df = st.data_editor(
+            st.session_state.df,
+            hide_index=True,
+            key="portfolio_editor"
+        )
 
+        # IMPORTANT:
+        # use the returned dataframe from this point onwards
+        st.session_state.df = edited_df.copy()
+
+        # Add / Remove
         col1, col2 = st.columns([1, 1])
 
         with col1:
             Add = st.button("Add")
+
         with col2:
             Remove = st.button("Remove")
 
         if Add:
-            new_df = pd.DataFrame([{'tickers': None, 'weights': None}])
-
-            # Add this new_df to the existing st.session_state.df.
-            st.session_state.df = pd.concat([st.session_state.df, new_df])
-            st.rerun()  # to rerender the updated value of st.session_state.df
-
-        if Remove:
-            st.session_state.df = st.session_state.df.drop(st.session_state.df.index[-1])
+            new_df = pd.DataFrame([
+                {
+                    "tickers": None,
+                    "weights": None
+                }
+            ])
+            st.session_state.df = pd.concat(
+                [edited_df, new_df],
+                ignore_index=True
+            )
+            # Reset widget state because underlying DF changed
+            del st.session_state["portfolio_editor"]
             st.rerun()
 
+        if Remove and len(edited_df) > 0:
+
+            st.session_state.df = (
+                edited_df
+                .iloc[:-1]
+                .reset_index(drop=True)
+            )
+
+            # Reset widget state because underlying DF changed
+            del st.session_state["portfolio_editor"]
+
+            st.rerun()
+
+        # Date
         st.markdown("---")
         st.markdown("**Download Date Range**")
-        start_date = st.date_input("Start", value=pd.Timestamp("2015-01-01"))
+
+        start_date = st.date_input(
+            "Start",
+            value=pd.Timestamp("2015-01-01")
+        )
 
         st.markdown("---")
-        run = st.button("Run Analysis!", use_container_width=True)
-        st.session_state.df["weights"] = st.session_state.df["weights"].astype(float)
 
-        w_array =  st.session_state.df["weights"].values
+        run = st.button(
+            "Run Analysis!",
+            use_container_width=True
+        )
+        # Extract portfolio
+        weights = pd.to_numeric(
+            edited_df["weights"],
+            errors="coerce"
+        )
+        w_array = weights.values
+
     return dict(
-        # tickers_raw=tickers_raw,
-        tickers_raw=st.session_state.df["tickers"].to_list(),
-        custom_weights = w_array,
+        tickers_raw=edited_df["tickers"].to_list(),
+        custom_weights=w_array,
         start_date=start_date,
         run=run,
     )
