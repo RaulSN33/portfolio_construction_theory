@@ -73,9 +73,6 @@ if inputs["run"]:
     st.session_state["stocks_requested"] = stocks
     st.session_state["custom_weights"] = inputs["custom_weights"]
 
-st.markdown(inputs["custom_weights"])
-st.markdown(inputs["tickers_raw"])
-
 # ── Wait for first run ────────────────────────────────────────────────────────
 if "prices" not in st.session_state:
     st.info("Configure parameters in the sidebar and click **▶ Run Analysis** to begin.")
@@ -85,7 +82,7 @@ if "prices" not in st.session_state:
 prices       = st.session_state["prices"]
 returns      = st.session_state["returns"]
 valid_stocks = st.session_state["valid_stocks"]
-custom_weights = st.session_state["custom_weights"]
+custom_weights = st.session_state["custom_weights"].reindex(index=valid_stocks)
 
 removed = set(st.session_state.get("stocks_requested", [])) - set(valid_stocks)
 if removed:
@@ -109,16 +106,16 @@ std_dev = returns_filtered.std()
 rf_rate = analysis["rf_rate"]
 
 unc_results = compute_efficient_frontier(miu, sigma, rf_rate=rf_rate)
-# st.markdown(unc_results, unsafe_allow_html=True)
 # custom =
 with st.spinner("Computing constrained frontier…"):
     constr_results = compute_constrained_frontier(miu, sigma, rf_rate=rf_rate)
-    custom_results = custom_weights_stats(miu,sigma,custom_weights)
-    st.markdown(custom_weights)
+    custom_results = custom_weights_stats(miu,sigma,custom_weights["weights"].to_numpy())
 # ── Render frontier results ───────────────────────────────────────────────────
 render_metrics(valid_stocks, returns_filtered, unc_results, rf_rate=rf_rate)
 render_tables(valid_stocks, unc_results, rf_rate=rf_rate, constrained=constr_results, custom = custom_results)
-st.markdown(custom_results)
+new_order_stocks = custom_results.w_custom
+
+# new_order_stocks= new_order_stocks.loc[valid_stocks.values]
 render_chart(unc_results, miu, std_dev, valid_stocks, rf_rate=rf_rate, constrained=constr_results, custom = custom_results)
 
 # ── Buy-and-hold backtest for each portfolio ──────────────────────────────────

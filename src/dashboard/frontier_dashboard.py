@@ -164,15 +164,17 @@ def render_sidebar() -> dict:
             use_container_width=True
         )
         # Extract portfolio
-        weights = pd.to_numeric(
+        edited_df["weights"] = pd.to_numeric(
             edited_df["weights"],
             errors="coerce"
         )
-        w_array = weights.values
+        # w_array = weights.values
+    edited_df.set_index("tickers", inplace=True)
 
+    # st.dataframe(edited_df)
     return dict(
-        tickers_raw=edited_df["tickers"].to_list(),
-        custom_weights=w_array,
+        tickers_raw=edited_df.index,
+        custom_weights=edited_df,
         start_date=start_date,
         run=run,
     )
