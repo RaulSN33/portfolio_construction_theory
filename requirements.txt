@@ -6,4 +6,5 @@ streamlit~=1.55
 statsmodels~=0.14.4
 fredapi~=0.5.2
 python-dotenv~=1.0.1
+openpyxl~=3.1.5
 git+https://github.com/RaulSN33/PortfolioBacktester.git@main

@@ -9,7 +9,7 @@ from __future__ import annotations
 
 import pandas as pd
 import yfinance as yf
-
+import streamlit as st
 
 # ── Ticker parsing ───────────────────────────────────────────────────────────
 
@@ -127,3 +127,9 @@ def load_market_data(
         )
 
     return prices, returns, valid_tickers
+
+
+@st.cache_data(show_spinner=False)
+def _download(tickers_tuple: tuple, start: str, end: str):
+    """Thin cached wrapper around load_market_data."""
+    return load_market_data(list(tickers_tuple), start, end)

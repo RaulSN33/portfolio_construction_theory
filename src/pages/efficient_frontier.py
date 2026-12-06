@@ -12,7 +12,7 @@ import streamlit as st
 from PortfolioBacktester.entinties import NaiveBacktest
 from PortfolioBacktester.modules.performance_functions import summary_stats
 
-from src.backend.backend import DownloadError, load_market_data, parse_tickers
+from src.backend.backend import DownloadError, load_market_data, parse_tickers, _download
 from src.dashboard.frontier_dashboard import (
     render_analysis_controls,
     render_attribution_controls,
@@ -38,10 +38,6 @@ render_header()
 
 
 # ── Cached download ───────────────────────────────────────────────────────────
-@st.cache_data(show_spinner=False)
-def _download(tickers_tuple: tuple, start: str, end: str):
-    """Thin cached wrapper around load_market_data."""
-    return load_market_data(list(tickers_tuple), start, end)
 
 
 # ── Trigger a new download only when "Run Analysis" is clicked ───────────────
