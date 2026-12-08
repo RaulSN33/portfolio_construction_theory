@@ -140,7 +140,7 @@ def area_plot(daily_weights) -> None:
         yaxis_title="Portfolio Weight",
         yaxis=dict(
             tickformat=".0%",  # Formats 0.40 as 40% (remove if your values are already 0-100)
-            range=[0, 1],  # Locks Y-axis from 0% to 100%
+            #range=[0, 1],  # Locks Y-axis from 0% to 100%
         ),
         hovermode="x unified",  # Shows all stock weights for a given date in one tooltip
         template="plotly_white",
