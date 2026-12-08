@@ -94,10 +94,6 @@ metrics_df = pd.concat(all_metrics)
 
 render_backtest_section(cumulative, metrics_df, start_date)
 
-st.pyplot(bt.performance_plots())
-
 area_plot(bt.backtested_daily_weights)
 
-
-
-
+st.pyplot(bt.performance_plots()[0])
