@@ -270,6 +270,7 @@ def render_tables(
     results: FrontierResults,
     rf_rate: float,
     constrained: ConstrainedResults | None = None,
+    hrp: CustomResults | None = None,
     custom: CustomResults | None = None,
 ) -> None:
     portfolios = {
@@ -287,10 +288,12 @@ def render_tables(
         portfolios["GMV (constrained)"]        = (constrained.w_gmv, constrained.gmv_ret, constrained.gmv_std)
         portfolios["Max Sharpe (constrained)"] = (constrained.w_tan, constrained.tan_ret, constrained.tan_std)
         portfolios["Custom Port"] = (custom.w_custom, custom.custom_ret, custom.custom_std)
+        portfolios["HRP"] = (hrp.w_custom, hrp.custom_ret, hrp.custom_std)
 
         weights_dict["C-GMV"]        = constrained.w_gmv
         weights_dict["C-Max Sharpe"] = constrained.w_tan
         weights_dict["Custom"] = custom.w_custom
+        weights_dict["HRP"] = hrp.w_custom
 
     rows = []
     for name, (_, ret, std) in portfolios.items():
@@ -320,6 +323,7 @@ def render_tables(
                 "C-GMV": st.column_config.NumberColumn(format="%.2f%%"),
                 "C-Max Sharpe": st.column_config.NumberColumn(format="%.2f%%"),
                 "Custom": st.column_config.NumberColumn(format="%.2f%%"),
+                "HRP": st.column_config.NumberColumn(format="%.2f%%"),
             }
         )
     st.markdown("---")
@@ -334,6 +338,7 @@ def build_frontier_chart(
     valid_stocks: list[str],
     rf_rate: float,
     constrained: ConstrainedResults | None = None,
+    hrp: CustomResults | None = None,
     custom: CustomResults | None = None,
 ) -> go.Figure:
     fig = go.Figure()
@@ -403,6 +408,17 @@ def build_frontier_chart(
         textposition="top right",
         textfont=dict(family="IBM Plex Mono", size=11, color=COLORS["gmv"]),
         hovertemplate="<b>GMV (unconstrained)</b><br>Vol: %{x:.2%}<br>Return: %{y:.2%}<extra></extra>",
+    ))
+    fig.add_trace(go.Scatter(
+        x=[hrp.custom_std], y=[hrp.custom_ret],
+        mode="markers+text",
+        name="HRP",
+        marker=dict(color=COLORS["gmv"], size=18, symbol="star-triangle-down",
+                    line=dict(color="#ffffff", width=1)),
+        text=["HRP"],
+        textposition="top right",
+        textfont=dict(family="IBM Plex Mono", size=11, color=COLORS["gmv"]),
+        hovertemplate="<b>HRP</b><br>Vol: %{x:.2%}<br>Return: %{y:.2%}<extra></extra>",
     ))
     try:
         # GMV (unconstrained)
@@ -501,9 +517,10 @@ def render_chart(
     rf_rate: float,
     custom: CustomResults,
     constrained: ConstrainedResults | None = None,
+    hrp: ConstrainedResults | None = None,
 ) -> None:
     st.markdown("### Efficient Frontier & Capital Market Line")
-    fig = build_frontier_chart(results, miu, std_dev, valid_stocks, rf_rate, constrained, custom)
+    fig = build_frontier_chart(results, miu, std_dev, valid_stocks, rf_rate, constrained, hrp, custom)
     st.plotly_chart(fig, use_container_width=True)
     st.caption(
         f"Data: Yahoo Finance · Interval: Daily · RF Rate: {rf_rate:.4%}/Day"

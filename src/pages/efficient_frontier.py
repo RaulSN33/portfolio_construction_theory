@@ -28,7 +28,13 @@ from src.portfolio_construction.frontier import compute_efficient_frontier
 from src.portfolio_construction.multifactor_performance_attribution import (
     compute_multifactor_attribution,
 )
-from src.portfolio_construction.optimizations import compute_constrained_frontier, custom_weights_stats
+from src.portfolio_construction.optimizations import (
+    compute_constrained_frontier,
+    custom_weights_stats,
+)
+from src.portfolio_construction.hrp_optimization import (
+    compute_hrp_weights,
+)
 
 # ── Sidebar inputs ────────────────────────────────────────────────────────────
 inputs = render_sidebar()
@@ -106,13 +112,32 @@ unc_results = compute_efficient_frontier(miu, sigma, rf_rate=rf_rate)
 with st.spinner("Computing constrained frontier…"):
     constr_results = compute_constrained_frontier(miu, sigma, rf_rate=rf_rate)
     custom_results = custom_weights_stats(miu,sigma,custom_weights["weights"].to_numpy())
-# ── Render frontier results ───────────────────────────────────────────────────
-render_metrics(valid_stocks, returns_filtered, unc_results, rf_rate=rf_rate)
-render_tables(valid_stocks, unc_results, rf_rate=rf_rate, constrained=constr_results, custom = custom_results)
-new_order_stocks = custom_results.w_custom
+    hrp_results = compute_hrp_weights(returns, miu, sigma)
 
+# ── Render frontier results ───────────────────────────────────────────────────
+st.markdown(hrp_results)
+
+render_metrics(valid_stocks, returns_filtered, unc_results, rf_rate=rf_rate)
+render_tables(
+    valid_stocks,
+    unc_results,
+    rf_rate=rf_rate,
+    constrained=constr_results,
+    hrp = hrp_results,
+    custom = custom_results
+)
+new_order_stocks = custom_results.w_custom
 # new_order_stocks= new_order_stocks.loc[valid_stocks.values]
-render_chart(unc_results, miu, std_dev, valid_stocks, rf_rate=rf_rate, constrained=constr_results, custom = custom_results)
+render_chart(
+    unc_results,
+    miu,
+    std_dev,
+    valid_stocks,
+    rf_rate=rf_rate,
+    constrained=constr_results,
+    hrp = hrp_results,
+    custom = custom_results
+)
 
 # ── Buy-and-hold backtest for each portfolio ──────────────────────────────────
 backtest_start = str(analysis["end"])
@@ -128,7 +153,9 @@ portfolios_to_backtest = {
     "Equal Weight":               unc_results.w_ew,
     "GMV (Constrained)":          constr_results.w_gmv,
     "Max Sharpe (Constrained)":   constr_results.w_tan,
-    "Custom" : custom_results.w_custom
+    "Custom" : custom_results.w_custom,
+    "HRP" : hrp_results.w_custom,
+
 }
 
 with st.spinner("Running buy-and-hold backtests…"):
