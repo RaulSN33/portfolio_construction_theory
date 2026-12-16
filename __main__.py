@@ -28,8 +28,8 @@ st.markdown(_CSS, unsafe_allow_html=True)
 
 pages = [
     st.Page("src/pages/efficient_frontier.py", title="Efficient Frontier", icon="📈"),
+    st.Page("src/pages/backtest_portfolio.py", title="Backtest your portfolio", icon="✈️"),
     st.Page("src/pages/performance_attribution.py", title="Performance Attribution", icon="🔍"),
-    st.Page("src/pages/custom_portfolio.py", title="Upload your portfolio", icon="✈️"),
 
 ]
 
