@@ -31,6 +31,7 @@ from src.portfolio_construction.multifactor_performance_attribution import (
 from src.portfolio_construction.optimizations import (
     compute_constrained_frontier,
     custom_weights_stats,
+    benchmark_stats,
 )
 from src.portfolio_construction.hrp_optimization import (
     compute_hrp_weights,
@@ -62,6 +63,7 @@ if inputs["run"]:
                 str(inputs["start_date"]),
                 today_str,
             )
+
         except DownloadError as e:
             st.error(f"Download failed: {e}")
             st.stop()
@@ -112,10 +114,18 @@ unc_results = compute_efficient_frontier(miu, sigma, rf_rate=rf_rate)
 with st.spinner("Computing constrained frontier…"):
     constr_results = compute_constrained_frontier(miu, sigma, rf_rate=rf_rate)
     custom_results = custom_weights_stats(miu,sigma,custom_weights["weights"].to_numpy())
-    hrp_results = compute_hrp_weights(returns, miu, sigma)
+    hrp_results = compute_hrp_weights(returns_filtered, miu, sigma)
 
+benchmark_price, benchmark_data, _ = _download(
+                tuple(["SPY"]),
+                str(inputs["start_date"]),
+                str(date.today()),
+            )
 # ── Render frontier results ───────────────────────────────────────────────────
-st.markdown(hrp_results)
+# benchmark_data = benchmark_data.to_frame()
+# st.dataframe(benchmark_data)
+benchmark_weights = benchmark_stats(benchmark_data)
+# st.markdown(benchmark_weights)
 
 render_metrics(valid_stocks, returns_filtered, unc_results, rf_rate=rf_rate)
 render_tables(
@@ -155,6 +165,7 @@ portfolios_to_backtest = {
     "Max Sharpe (Constrained)":   constr_results.w_tan,
     "Custom" : custom_results.w_custom,
     "HRP" : hrp_results.w_custom,
+    "SPY" : benchmark_weights.w_custom,
 
 }
 
@@ -170,6 +181,10 @@ with st.spinner("Running buy-and-hold backtests…"):
             {pd.Timestamp(backtest_start): weights},
             index=valid_stocks,
         )
+        if name == "SPY":
+            asset_prices_bt = benchmark_price
+            signals_df = pd.DataFrame({pd.Timestamp(backtest_start): [1]}, index = ["SPY"])
+
         bt = NaiveBacktest(
             start_date=backtest_start,
             end_date=backtest_end,

@@ -6,6 +6,8 @@ from src.portfolio_construction.frontier import (
     port_volatility,
     sharpe
 )
+import streamlit as st
+
 
 def compute_hrp_weights(
         returns,
@@ -19,6 +21,7 @@ def compute_hrp_weights(
     # Estimate optimal portfolio:
 
     model='HRP' # Could be HRP or HERC
+    # model='HERC' # Could be HRP or HERC
     codependence = 'pearson' # Correlation matrix used to group assets in clusters
     rm = 'MV' # Risk measure used, this time will be variance
     rf = 0 # Risk free rate
@@ -32,13 +35,16 @@ def compute_hrp_weights(
                           rf=rf,
                           linkage=linkage,
                           max_k=max_k,
-                          leaf_order=leaf_order).values.reshape(-1)
+                          leaf_order=leaf_order)
     # print(w)
+    # st.dataframe(w)
+    w = w.values.reshape(-1)
+
     port_miu = port_return(w, miu)
     port_sigma = port_volatility(w, sigma)
 
     return CustomResults(
         w_custom=w,
-        custom_std=port_miu,
-        custom_ret=port_sigma,
+        custom_std=port_sigma,
+        custom_ret=port_miu,
     )
