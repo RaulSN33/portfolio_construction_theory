@@ -115,7 +115,7 @@ def load_market_data(
     prices = prices.dropna()
 
     valid_tickers = prices.columns.tolist()
-    if len(valid_tickers) < 2:
+    if len(valid_tickers) < 1:
         raise ValueError(
             "Not enough valid tickers after download. Check ticker symbols."
         )

@@ -31,6 +31,7 @@ COLORS = {
     "tangency_constrained": "#69d2e7",
     "rf":                   "#ff6b6b",
     "ew":                   "#c9a0ff",
+    "SPY": "#FF6342"
 }
 _CSS = """
 <style>
@@ -535,6 +536,7 @@ _BACKTEST_COLORS = {
     "Equal Weight":               COLORS["ew"],
     "GMV (Constrained)":          COLORS["gmv_constrained"],
     "Max Sharpe (Constrained)":   COLORS["tangency_constrained"],
+    "SPY": COLORS["SPY"],
 }
 
 

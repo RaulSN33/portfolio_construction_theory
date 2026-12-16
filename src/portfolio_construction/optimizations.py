@@ -200,3 +200,15 @@ def compute_constrained_frontier(
         w_tan=w_tan, tan_ret=tan_ret, tan_std=tan_std,
         frontier_vols=frontier_vols, frontier_rets=frontier_rets,
     )
+
+
+def benchmark_stats(benchmark_returns: pd.DataFrame):
+
+    miu = benchmark_returns.mean()
+    sigma = benchmark_returns.std()
+
+    return CustomResults(
+        w_custom=np.ones(len(miu)),
+        custom_ret=miu,
+        custom_std=sigma,
+    )
